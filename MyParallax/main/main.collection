@@ -1,0 +1,48 @@
+name: "main"
+instances {
+  id: "exemplo"
+  prototype: "/parallax/exemplo.go"
+  position {
+    x: 475.0
+    y: 479.0
+  }
+  component_properties {
+    id: "parallax"
+    properties {
+      id: "rotacao_graus"
+      value: "0.0"
+      type: PROPERTY_TYPE_NUMBER
+    }
+    properties {
+      id: "duracao_segundos"
+      value: "150.0"
+      type: PROPERTY_TYPE_NUMBER
+    }
+    properties {
+      id: "repetir"
+      value: "false"
+      type: PROPERTY_TYPE_BOOLEAN
+    }
+    properties {
+      id: "horizontal"
+      value: "false"
+      type: PROPERTY_TYPE_BOOLEAN
+    }
+    properties {
+      id: "inverter_direcao"
+      value: "false"
+      type: PROPERTY_TYPE_BOOLEAN
+    }
+    properties {
+      id: "escala_imagem"
+      value: "1.0"
+      type: PROPERTY_TYPE_NUMBER
+    }
+  }
+  scale3 {
+    x: 4.837248
+    y: 4.837248
+    z: 4.837248
+  }
+}
+scale_along_z: 0

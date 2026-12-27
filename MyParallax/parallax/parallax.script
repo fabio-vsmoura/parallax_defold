@@ -1,0 +1,120 @@
+-- Propriedades que aparecem no painel Properties do Defold
+go.property("rotacao_graus", 0)
+go.property("duracao_segundos", 4.0)
+go.property("repetir", false)
+go.property("horizontal", false)
+go.property("inverter_direcao", false) -- Checkbox: false = normal | true = sentido inverso
+go.property("escala_imagem", 1.0)    -- < 1.0 mostra mais imagem (tira corte) | > 1.0 dá zoom
+
+-- Opções para seguir um objeto (ex.: câmera ou player)
+go.property("usar_alvo", false)
+go.property("objeto_alvo", msg.url("/camera"))
+go.property("fator_paralaxe", 0.001)
+
+-- Opcional: permite escolher outra textura por instância se usar como .go reutilizável
+go.property("textura", resource.texture())
+
+-- Função de desaceleração suave (Easing Out cúbico)
+local function suavizar_parada(t)
+	local inv_t = 1.0 - t
+	return 1.0 - (inv_t * inv_t * inv_t)
+end
+
+function init(self)
+	-- Se uma textura for definida na propriedade, aplica ela no #mesh
+	if self.textura and self.textura ~= hash("") then
+		local ok, err = pcall(go.set, "#mesh", "texture0", self.textura)
+		if not ok then
+			print("Erro ao trocar textura:", err)
+		end
+	end
+
+	-- Lê o tamanho real da textura ligada em Texture0
+	local tex_path = go.get("#mesh", "texture0")
+	local tex_info = resource.get_texture_info(tex_path)
+	local w = tex_info.width
+	local h = tex_info.height
+
+	-- Calcula a janela base proporcional conforme a direção escolhida
+	if self.horizontal then
+		self.janela_u = math.min(1.0, h / w)
+		self.janela_v = 1.0
+	else
+		self.janela_u = 1.0
+		self.janela_v = math.min(1.0, w / h)
+	end
+
+	self.tempo_decorrido = 0.0
+	self.offset_atual = 0.0
+
+	-- Valida o objeto alvo (evita erro se esquecer de preencher ou digitar o ID errado)
+	if self.usar_alvo then
+		local ok, pos = pcall(go.get_world_position, self.objeto_alvo)
+		if ok then
+			self.pos_inicial_alvo = pos
+		else
+			print("ERRO em quad_complet: preencha 'objeto_alvo' com o ID do objeto (ex: /camera).")
+			self.usar_alvo = false
+		end
+	end
+end
+
+function update(self, dt)
+	-- Aplica a escala de zoom sem deixar dividir por zero
+	local escala = math.max(self.escala_imagem, 0.01)
+	local janela_u = self.janela_u / escala
+	local janela_v = self.janela_v / escala
+
+	-- Define o multiplicador de direção (1 = normal | -1 = invertido)
+	local direcao = self.inverter_direcao and -1.0 or 1.0
+
+	local offset_u = 0.0
+	local offset_v = 0.0
+
+	if self.usar_alvo then
+		-- MODO ALVO: desloca de acordo com o movimento do objeto/câmera
+		local pos_atual = go.get_world_position(self.objeto_alvo)
+		local delta = pos_atual - self.pos_inicial_alvo
+
+		offset_u = delta.x * self.fator_paralaxe * direcao
+		offset_v = delta.y * self.fator_paralaxe * direcao
+
+		-- Se "repetir" estiver desmarcado, trava dentro dos limites da imagem
+		if not self.repetir then
+			local max_u = math.max(0.0, 1.0 - janela_u)
+			local max_v = math.max(0.0, 1.0 - janela_v)
+			offset_u = math.max(0.0, math.min(offset_u, max_u))
+			offset_v = math.max(0.0, math.min(offset_v, max_v))
+		end
+	else
+		-- MODO AUTOMÁTICO: loop infinito ou parada suave
+		local duracao = math.max(self.duracao_segundos, 0.01)
+
+		if self.repetir then
+			local velocidade = 1.0 / duracao
+			self.offset_atual = (self.offset_atual + (velocidade * direcao) * dt) % 1.0
+		else
+			local limite_max = self.horizontal and math.max(0.0, 1.0 - janela_u) or math.max(0.0, 1.0 - janela_v)
+			local offset_inicio = self.inverter_direcao and limite_max or 0.0
+			local offset_fim    = self.inverter_direcao and 0.0 or limite_max
+
+			if self.tempo_decorrido < duracao then
+				self.tempo_decorrido = math.min(self.tempo_decorrido + dt, duracao)
+				local progresso = self.tempo_decorrido / duracao
+				local progresso_suave = suavizar_parada(progresso)
+				self.offset_atual = vmath.lerp(progresso_suave, offset_inicio, offset_fim)
+			else
+				self.offset_atual = offset_fim
+			end
+		end
+
+		offset_u = self.horizontal and self.offset_atual or 0.0
+		offset_v = self.horizontal and 0.0 or self.offset_atual
+	end
+
+	local rotacao_rad = math.rad(self.rotacao_graus)
+
+	-- Envia os vetores atualizados para o shader
+	go.set("#mesh", "uv_params", vmath.vector4(offset_u, offset_v, janela_u, janela_v))
+	go.set("#mesh", "extra_params", vmath.vector4(rotacao_rad, 0, 0, 0))
+end

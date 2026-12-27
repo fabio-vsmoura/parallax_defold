@@ -1,0 +1,86 @@
+{
+  :code {
+    :breakpoints [
+    ]
+  }
+  :scene {
+    :resource-settings {
+    }
+  }
+  :workflow {
+    :open-tabs [
+      [
+        [
+          "/parallax/parallax.vp"
+          :code
+        ]
+        [
+          "/parallax/parallax.fp"
+          :code
+        ]
+        [
+          "/parallax/parallax.material"
+          :form
+        ]
+        [
+          "/main/main.collection"
+          :scene
+        ]
+        [
+          "/parallax/exemplo.go"
+          :scene
+        ]
+        [
+          "/parallax/quad_mesh.buffer"
+          :code
+        ]
+        [
+          "/parallax/parallax.script"
+          :code
+        ]
+        [
+          "/game.project"
+          :form
+        ]
+      ]
+    ]
+    :recent-files [
+      [
+        "/README.md"
+        :html
+      ]
+      [
+        "/parallax/parallax.fp"
+        :code
+      ]
+      [
+        "/parallax/parallax.material"
+        :form
+      ]
+      [
+        "/parallax/quad_mesh.buffer"
+        :code
+      ]
+      [
+        "/parallax/parallax.vp"
+        :code
+      ]
+      [
+        "/parallax/parallax.script"
+        :code
+      ]
+      [
+        "/parallax/exemplo.go"
+        :scene
+      ]
+      [
+        "/game.project"
+        :form
+      ]
+      [
+        "/main/main.collection"
+        :scene
+      ]
+    ]
+  }
+}

@@ -41,5 +41,8 @@ void main()
 	// color_out = vec4(tex.rgb, 1.0);
 
 	vec4 tex = texture(tex0, uv);
+	if(tex.a < 0.1){
+		discard;
+	}
 	color_out = tex;
 }
